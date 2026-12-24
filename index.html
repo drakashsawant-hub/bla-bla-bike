@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ब्ला ब्ला बाइक</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8}
+h1{background:#ff6f00;color:#fff;margin:0;padding:16px;text-align:center}
+.tabs{display:flex}
+.tabs button{flex:1;padding:14px;font-size:16px;border:0;background:#ddd}
+.tabs button.on{background:#fff;font-weight:bold}
+.box{padding:14px}
+input,button.go{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}
+button.go{background:#ff6f00;color:#fff;border:0;border-radius:8px}
+.card{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 4px #0003}
+#chat{display:none}
+.msg{padding:6px 10px;margin:4px 0;border-radius:8px;background:#e3f2fd}
+.me{background:#fff3e0;text-align:right}
+</style>
+</head>
+<body>
+<h1>🏍️ ब्ला ब्ला बाइक</h1>
+<div class="tabs">
+<button id="t1" class="on" onclick="tab(1)">राइड डालो</button>
+<button id="t2" onclick="tab(2)">राइड ढूँढो</button>
+</div>
+
+<div class="box" id="p1">
+<button class="go" onclick="gps()">📍 मेरी लोकेशन लो</button>
+<input id="from" placeholder="कहाँ से (जैसे बारामती)">
+<input id="to" placeholder="कहाँ तक (जैसे पुणे)">
+<input id="time" type="time">
+<input id="price" type="number" placeholder="किराया ₹ प्रति सीट">
+<button class="go" onclick="addRide()">राइड डालो</button>
+</div>
+
+<div class="box" id="p2" style="display:none">
+<input id="sf" placeholder="कहाँ से">
+<input id="st" placeholder="कहाँ तक">
+<button class="go" onclick="show()">ढूँढो</button>
+<div id="list"></div>
+</div>
+
+<div class="box" id="chat">
+<h3 id="ct"></h3>
+<div id="msgs"></div>
+<input id="offer" type="number" placeholder="तेरा भाव ₹">
+<button class="go" onclick="sendOffer()">भाव भेजो</button>
+<button class="go" onclick="done()">✅ डील पक्की, राइड पूरी</button>
+</div>
+
+<script>
+let rides=JSON.parse(localStorage.getItem("rides")||"[]");
+if(!rides.length){rides=[
+{f:"बारामती",t:"पुणे",time:"08:00",p:120,n:"राहुल"},
+{f:"नांदेड",t:"लातूर",time:"07:30",p:150,n:"सचिन"},
+{f:"नाशिक",t:"मुंबई",time:"06:00",p:200,n:"अमित"}];}
+function save(){localStorage.setItem("rides",JSON.stringify(rides))}
+function tab(n){
+for(let i=1;i<=2;i++){document.getElementById("p"+i).style.display=i==n?"block":"none";
+document.getElementById("t"+i).className=i==n?"on":""}
+document.getElementById("chat").style.display="none";
+if(n==2)show();}
+function gps(){
+navigator.geolocation.getCurrentPosition(p=>{
+document.getElementById("from").value=p.coords.latitude.toFixed(3)+", "+p.coords.longitude.toFixed(3)},
+()=>alert("लोकेशन ऑन करो भाई"));}
+function addRide(){
+rides.push({f:from.value,t:to.value,time:time.value,p:price.value,n:"मैं"});
+save();alert("राइड डाल दी!");tab(2);}
+function show(){
+let a=sf.value.trim(),b=st.value.trim(),h="";
+rides.forEach((r,i)=>{
+if((!a||r.f.includes(a))&&(!b||r.t.includes(b)))
+h+=`<div class="card"><b>${r.f} → ${r.t}</b><br>${r.n} | ${r.time} | ₹${r.p}<br>
+<button class="go" onclick="comeing(${i})">मैं आ रहा हूँ</button></div>`});
+list.innerHTML=h||"कोई राइड नहीं मिली";}
+let cur=null;
+function comeing(i){
+cur=rides[i];
+p2.style.display="none";chat.style.display="block";
+ct.innerText=cur.n+": "+cur.f+" → "+cur.t+" (₹"+cur.p+")";
+msgs.innerHTML="<div class='msg me'>मैं आ रहा हूँ!</div><div class='msg'>ठीक है, किराया ₹"+cur.p+" है।</div>";}
+function sendOffer(){
+let o=Number(offer.value);if(!o)return;
+msgs.innerHTML+="<div class='msg me'>मेरा भाव ₹"+o+"</div>";
+let rep=o>=cur.p*0.85?"चलो ठीक है, ₹"+o+" में पक्का!":"थोड़ा और बढ़ाओ, ₹"+Math.round(cur.p*0.9)+" में चलेगा।";
+setTimeout(()=>{msgs.innerHTML+="<div class='msg'>"+rep+"</div>"},700);}
+function done(){alert("राइड पूरी! शुक्रिया 🏍️");chat.style.display="none";tab(2);}
+</script>
+</body>
+</html>
